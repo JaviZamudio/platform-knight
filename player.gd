@@ -19,22 +19,31 @@ func _physics_process(delta: float) -> void:
 		var collider = collision.get_collider()
 
 		if collider and collider.is_in_group("enemies"):
-			if not self.is_invincible:
-				self.hurt()
-
 			# Collision normal is the direction from the collider to the player
 			var collision_normal = collision.get_normal()
 			var collision_x_direction = -sign(collision_normal.x)
 
-			if collision_x_direction == 0:
-				collision_x_direction = -1 if $AnimatedSprite2D.flip_h else 1
+			print("Collided with enemy! Collision normal: " + str(collision_normal))
 
-			# Knockback up and in the opposite direction of the collision.
-			velocity.y = JUMP_VELOCITY / 2
-			velocity.x = -collision_x_direction * SPEED / 2
-			
-			# Set friction to 0 (until hitting the ground)
-			self.friction = 0.0
+			# If the collision is vertical downwards, the player stomped the enemy, get enemy and call its die() 
+			if collision_normal.y < -0.5:
+				var enemy = collider
+				enemy.die()
+				# Bounce the player up a bit after stomping the enemy.
+				velocity.y = JUMP_VELOCITY / 1.5
+			else:
+				if not self.is_invincible:
+					self.hurt()
+				# If the collision is horizontal, knockback the player in the opposite direction of the collision.
+				if collision_x_direction == 0:
+					collision_x_direction = -1 if $AnimatedSprite2D.flip_h else 1
+
+				# Knockback up and in the opposite direction of the collision.
+				velocity.y = JUMP_VELOCITY / 2
+				velocity.x = -collision_x_direction * SPEED / 2
+				
+				# Set friction to 0 (until hitting the ground)
+				self.friction = 0.0
 
 	handle_movement_input()
 
@@ -63,6 +72,7 @@ func hurt() -> void:
 	add_child(blink_timer)
 	blink_timer.start()
 
+	# On each timer timeout, toggle sprite modulate between normal and a slightly transparent gray to create a blinking effect.
 	blink_timer.connect("timeout", func():
 		$AnimatedSprite2D.modulate = Color(0.7, 0.7, 0.7, 0.9) if $AnimatedSprite2D.modulate.a == 1 else Color(1, 1, 1, 1))
 
@@ -78,8 +88,6 @@ func hurt() -> void:
 	audio_player.queue_free()
 
 func play_animation_once(animation_name: String) -> void:
-	print("Playing animation: " + animation_name)
-
 	$AnimatedSprite2D.play(animation_name)
 	
 	await $AnimatedSprite2D.animation_finished
@@ -118,7 +126,7 @@ func handle_movement_input() -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED * self.friction)
 
 func play_movement_animation() -> void:
-	if $AnimatedSprite2D.animation in ["hurt", "jump", "fall"]:
+	if $AnimatedSprite2D.animation in ["hurt"] and $AnimatedSprite2D.is_playing():
 		return
 
 	if velocity.x == 0 and velocity.y == 0:

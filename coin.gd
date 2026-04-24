@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body.name != "Player":
+	if body.name != "Player" or was_collected:
 		return
 
 	# Get animation, make default go faster, and rise a bit the coin when collected.

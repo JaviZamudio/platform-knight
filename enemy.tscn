@@ -85,7 +85,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"default",
-"speed": 6.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -131,3 +131,7 @@ position = Vector2(0, -7)
 position = Vector2(0, 6)
 shape = SubResource("CapsuleShape2D_4gyqm")
 debug_color = Color(0.8352941, 0.13725491, 0.8784314, 0.25882354)
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=99413076]
+
+[connection signal="screen_entered" from="VisibleOnScreenNotifier2D" to="." method="_on_screen_entered"]

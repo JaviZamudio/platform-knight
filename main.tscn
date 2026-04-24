@@ -126,4 +126,4 @@ parameters/looping = true
 [node name="HUD" parent="." unique_id=14800227 instance=ExtResource("7_272bh")]
 
 [node name="Enemy" parent="." unique_id=1082396544 groups=["enemies"] instance=ExtResource("8_5vw27")]
-position = Vector2(237, 99)
+position = Vector2(239, 104)
