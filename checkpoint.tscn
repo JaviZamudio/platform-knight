@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c5gjew8n46jqu"]
+
+[ext_resource type="Texture2D" uid="uid://b5w6iv7wfcowl" path="res://sprites/checkpoint.png" id="1_luqgl"]
+[ext_resource type="Script" uid="uid://cu6lrda6kdw2k" path="res://checkpoint.gd" id="1_r6hke"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r6hke"]
+size = Vector2(16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6hke"]
+atlas = ExtResource("1_luqgl")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tnhlw"]
+atlas = ExtResource("1_luqgl")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_q25r3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6hke")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tnhlw")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Checkpoint" type="Area2D" unique_id=1538660420]
+script = ExtResource("1_r6hke")
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1016492599]
+shape = SubResource("RectangleShape2D_r6hke")
+debug_color = Color(0.9999997, 0.97514445, 0.53284025, 0.14509805)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2035319499]
+modulate = Color(1, 1, 1, 0.5529412)
+sprite_frames = SubResource("SpriteFrames_q25r3")
+autoplay = "default"
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

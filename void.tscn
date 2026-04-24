@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://k087gs113rwy"]
+
+[ext_resource type="Script" uid="uid://n6ik0r4jm1fp" path="res://void.gd" id="1_u8be3"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_h2yge"]
+
+[node name="Void" type="Area2D" unique_id=793851805]
+script = ExtResource("1_u8be3")
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=379813209]
+shape = SubResource("WorldBoundaryShape2D_h2yge")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

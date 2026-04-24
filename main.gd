@@ -53,3 +53,10 @@ func _input(event: InputEvent) -> void:
 			music_player.stop()
 		else:
 			music_player.play()
+
+func _on_void_player_fell() -> void:
+	$Player.position = $PlayerSpawn.position
+	$Player.hurt()
+
+func _on_checkpoint_reached(position: Vector2) -> void:
+	$PlayerSpawn.position = position
