@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://rdpec286oe6t"]
+
+[ext_resource type="FontFile" uid="uid://d1as2cppgrh8k" path="res://fonts/PixelOperator8.ttf" id="1_e7bfs"]
+
+[resource]
+default_font = ExtResource("1_e7bfs")
+default_font_size = 24

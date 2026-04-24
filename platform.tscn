@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://b63eabajv6w1q"]
+
+[ext_resource type="Texture2D" uid="uid://bfrqe55b6l3s4" path="res://sprites/platforms.png" id="2_c1gtx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ry5bi"]
+size = Vector2(32, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ph1ng"]
+atlas = ExtResource("2_c1gtx")
+region = Rect2(16, 0, 32, 9)
+
+[node name="Platform" type="AnimatableBody2D" unique_id=1919827920]
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1786836334]
+shape = SubResource("RectangleShape2D_ry5bi")
+one_way_collision = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=989692128]
+texture = SubResource("AtlasTexture_ph1ng")
