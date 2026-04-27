@@ -5,6 +5,7 @@ extends CharacterBody2D
 
 var friction = 1.0
 var is_invincible = false
+var is_rolling = false
 
 func _physics_process(delta: float) -> void:
 	set_friction()
@@ -16,21 +17,39 @@ func _physics_process(delta: float) -> void:
 	var collision_count = get_slide_collision_count()
 	for i in range(collision_count):
 		var collision: KinematicCollision2D = get_slide_collision(i)
+
+		if not collision:
+			continue
+
 		var collider = collision.get_collider()
 
 		if collider and collider.is_in_group("enemies"):
 			# Collision normal is the direction from the collider to the player
 			var collision_normal = collision.get_normal()
-			var collision_x_direction = -sign(collision_normal.x)
+			var collision_x_direction = - sign(collision_normal.x)
 
 			print("Collided with enemy! Collision normal: " + str(collision_normal))
 
 			# If the collision is vertical downwards, the player stomped the enemy, get enemy and call its die() 
 			if collision_normal.y < -0.5:
-				var enemy = collider
+				var enemy = collider as Enemy
+
+				if enemy.is_dead:
+					continue
+
 				enemy.die()
 				# Bounce the player up a bit after stomping the enemy.
 				velocity.y = JUMP_VELOCITY / 1.5
+
+				# Virtual audio Player, make it play the stomp sound, and queue free after it's done.
+				var audio_player = AudioStreamPlayer2D.new()
+				audio_player.name = "StompSoundPlayer"
+				audio_player.stream = preload("res://sounds/jump.wav") # TODO: change to stomp sound
+				get_tree().root.add_child(audio_player)
+				audio_player.play()
+
+				await audio_player.finished
+				audio_player.queue_free()
 			else:
 				if not self.is_invincible:
 					self.hurt()
@@ -40,17 +59,20 @@ func _physics_process(delta: float) -> void:
 
 				# Knockback up and in the opposite direction of the collision.
 				velocity.y = JUMP_VELOCITY / 2
-				velocity.x = -collision_x_direction * SPEED / 2
+				velocity.x = - collision_x_direction * SPEED / 2
 				
 				# Set friction to 0 (until hitting the ground)
 				self.friction = 0.0
 
-	handle_movement_input()
+	handle_movement_input(delta)
 
 	play_movement_animation()
 
 	move_and_slide()
 
+## - Player reduces health [br]
+## - becomes invincible for a short time [br]
+## - Plays a hurt animation and sound when taking damage. [br]
 func hurt() -> void:
 	if self.is_invincible:
 		return
@@ -95,38 +117,54 @@ func play_animation_once(animation_name: String) -> void:
 	# Resume normal animation after the one-shot animation is finished.
 	play_movement_animation()
 
-
 func set_friction() -> void:
 	if is_on_floor():
 		if floor_is_ice():
-			self.friction = 0.01
-		elif not floor_is_tile():
-			self.friction = move_toward(self.friction, 1.0, 0.1)
+			self.friction = 0.45
 		else:
 			self.friction = 1.0
 	else:
 		var next_floor_tile = get_next_floor_tile(10)
 		if floor_is_ice(next_floor_tile):
-			self.friction = 0.01
+			self.friction = 0.45
 		else:
 			self.friction = self.friction
 
-func handle_movement_input() -> void:
+func handle_movement_input(delta: float) -> void:
+	var seconds_to_max_speed = (1 / self.friction) - 1 # if friction is 1, it takes 0 seconds to reach max speed, if friction is 0.02, it takes 49 seconds to reach max speed.
+	var speed_step = delta / seconds_to_max_speed if seconds_to_max_speed > 0 else 1.0
+
+	if Input.is_action_just_pressed("roll") and is_on_floor() and not self.is_rolling:
+		self.is_rolling = true
+		play_animation_once("roll")
+
+		# Increase speed immediately (like a jump) but with friction
+		var roll_direction = -1 if $AnimatedSprite2D.flip_h else 1
+		velocity.x = roll_direction * SPEED * 1.5 * self.friction
+
+		await $AnimatedSprite2D.animation_finished
+		self.is_rolling = false
+
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	var direction := Input.get_axis("move_left", "move_right")
-	if direction:
-		velocity.x = move_toward(velocity.x, direction * SPEED, SPEED * self.friction * 2)
-		if direction > 0:
+	if self.is_rolling:
+		return
+
+	var movement_direction := Input.get_axis("move_left", "move_right")
+	if movement_direction:
+		velocity.x = move_toward(velocity.x, movement_direction * SPEED, SPEED * speed_step)
+		if movement_direction > 0:
 			$AnimatedSprite2D.flip_h = false
 		else:
 			$AnimatedSprite2D.flip_h = true
-	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED * self.friction)
+	
+	
+	if not movement_direction:
+		velocity.x = move_toward(velocity.x, 0, SPEED * speed_step)
 
 func play_movement_animation() -> void:
-	if $AnimatedSprite2D.animation in ["hurt"] and $AnimatedSprite2D.is_playing():
+	if $AnimatedSprite2D.animation in ["hurt", "roll"] and $AnimatedSprite2D.is_playing():
 		return
 
 	if velocity.x == 0 and velocity.y == 0:
@@ -137,6 +175,8 @@ func play_movement_animation() -> void:
 		$AnimatedSprite2D.play("jump")
 	elif velocity.x != 0:
 		$AnimatedSprite2D.play("walk")
+
+# --- HELPER FUNCTIONS ---
 
 func get_player_feet(global: bool = false) -> Vector2:
 	var player_pos = global_position if global else position
