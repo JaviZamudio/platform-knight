@@ -106,14 +106,11 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_uyxo7"]
-radius = 4.5
-height = 11.5
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4gyqm"]
 radius = 5.0
 height = 12.0
 
 [node name="Enemy" type="CharacterBody2D" unique_id=1082396544]
+safe_margin = 0.001
 script = ExtResource("1_4gyqm")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=205494277]
@@ -121,17 +118,13 @@ sprite_frames = SubResource("SpriteFrames_5e1n8")
 autoplay = "default"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=68803851]
-position = Vector2(0, -0.75)
+position = Vector2(0, -1)
 shape = SubResource("CapsuleShape2D_uyxo7")
 
-[node name="Area2D" type="Area2D" parent="." unique_id=500122115]
-position = Vector2(0, -7)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=837693505]
-position = Vector2(0, 6)
-shape = SubResource("CapsuleShape2D_4gyqm")
-debug_color = Color(0.8352941, 0.13725491, 0.8784314, 0.25882354)
-
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=99413076]
+
+[node name="RayCast2D" type="RayCast2D" parent="." unique_id=1183632797]
+position = Vector2(0, -6)
+target_position = Vector2(8, 13)
 
 [connection signal="screen_entered" from="VisibleOnScreenNotifier2D" to="." method="_on_screen_entered"]

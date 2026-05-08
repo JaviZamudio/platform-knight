@@ -19,6 +19,7 @@ func _physics_process(delta: float) -> void:
 		var collision: KinematicCollision2D = get_slide_collision(i)
 
 		if not collision:
+			print("Collision is null, skipping.")
 			continue
 
 		var collider = collision.get_collider()

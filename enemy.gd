@@ -2,12 +2,18 @@ class_name Enemy
 extends CharacterBody2D
 
 
-const SPEED = 300.0
+const SPEED = 50.0
 const JUMP_VELOCITY = -400.0
 
 var is_dead = false
+var is_awake = false
+var is_idle = false
+var direction = -1 # 1 for right, -1 for left
+
 
 func _ready() -> void:
+	$RayCast2D.target_position.x = abs($RayCast2D.target_position.x) * direction
+	$AnimatedSprite2D.flip_h = direction == -1
 	pass
 
 func _physics_process(delta: float) -> void:
@@ -17,6 +23,32 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+
+	# Move left or right
+	if is_awake and not is_idle:
+		velocity.x = direction * SPEED
+		$AnimatedSprite2D.play("default")
+
+	if is_on_floor() and not $RayCast2D.is_colliding() and not is_idle:
+		# print("Stopping to turn around")
+		# print("Raycast x position: ", $RayCast2D.target_position.x)
+		# print("Direction: ", direction)
+
+		is_idle = true
+		velocity.x = 0
+		self.direction *= -1
+		$RayCast2D.target_position.x = abs($RayCast2D.target_position.x) * direction
+
+		var timer = Timer.new()
+		timer.wait_time = 1
+		timer.one_shot = true
+		add_child(timer)
+		timer.start()
+
+		await timer.timeout
+		is_idle = false
+		$AnimatedSprite2D.flip_h = direction == -1
+		
 
 	
 	move_and_slide()
@@ -58,3 +90,4 @@ func _on_screen_entered() -> void:
 
 	await $AnimatedSprite2D.animation_finished
 	$AnimatedSprite2D.play("default")
+	self.is_awake = true
