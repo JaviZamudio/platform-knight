@@ -1,6 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 
+@export var initial_direction: int = -1 # 1 for right, -1 for left
 
 const SPEED = 50.0
 const JUMP_VELOCITY = -400.0
@@ -12,9 +13,9 @@ var direction = -1 # 1 for right, -1 for left
 
 
 func _ready() -> void:
+	direction = initial_direction
 	$RayCast2D.target_position.x = abs($RayCast2D.target_position.x) * direction
 	$AnimatedSprite2D.flip_h = direction == -1
-	pass
 
 func _physics_process(delta: float) -> void:
 	if is_dead:

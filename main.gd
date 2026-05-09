@@ -23,13 +23,16 @@ func _process(_delta: float) -> void:
 	# if Input.is_action_just_pressed("jump"):
 	# 	health -= 1
 	# 	$HUD.update_health(health)
-
 	pass
 
 func connect_signals() -> void:
 	var coin_nodes = get_tree().get_nodes_in_group("coins")
 	for coin in coin_nodes:
 		coin.connect("collected", _on_coin_collected)
+	
+	var fruit_nodes = get_tree().get_nodes_in_group("fruits")
+	for fruit in fruit_nodes:
+		fruit.connect("eaten", _on_fruit_eaten)
 
 func reduce_health(amount: int = 1) -> void:
 	health -= amount
@@ -40,6 +43,11 @@ func _on_coin_collected() -> void:
 	points += 1
 	$HUD.update_points(points)
 
+func _on_fruit_eaten(health_restore: int) -> void:
+	print("Fruit eaten!")
+	health = min(health + health_restore, 6) # Assuming max health is 6
+	$HUD.update_health(health)
+	
 func _input(event: InputEvent) -> void:
 	# R to send player back to spawn point
 	if event.is_action_pressed("reset"):

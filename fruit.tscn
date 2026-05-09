@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dgnoa7pdfaocf"]
+
+[ext_resource type="Shader" uid="uid://b2n3ontbxgqy4" path="res://bobbing.gdshader" id="1_7yftu"]
+[ext_resource type="Texture2D" uid="uid://blghysf3uaenl" path="res://sprites/fruit.png" id="1_dajs1"]
+[ext_resource type="Script" uid="uid://0stl43bj4nwv" path="res://fruit.gd" id="1_t45jj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7yftu"]
+shader = ExtResource("1_7yftu")
+shader_parameter/bobbing_length = 2.0
+shader_parameter/bobbing_speed = 1.5
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7fngh"]
+radius = 5.0
+height = 14.0
+
+[node name="Fruit" type="Area2D" unique_id=2040830615]
+material = SubResource("ShaderMaterial_7yftu")
+script = ExtResource("1_t45jj")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1553471869]
+use_parent_material = true
+texture = ExtResource("1_dajs1")
+hframes = 4
+vframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=342771408]
+position = Vector2(0, 1)
+shape = SubResource("CapsuleShape2D_7fngh")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

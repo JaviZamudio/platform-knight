@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://bl7uiokddey4j" path="res://hud.tscn" id="7_272bh"]
 [ext_resource type="PackedScene" uid="uid://q0cg77ffu4fh" path="res://enemy.tscn" id="8_5vw27"]
 [ext_resource type="PackedScene" uid="uid://c5gjew8n46jqu" path="res://checkpoint.tscn" id="9_kek77"]
+[ext_resource type="PackedScene" uid="uid://dgnoa7pdfaocf" path="res://fruit.tscn" id="11_efxa6"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
 length = 0.001
@@ -129,6 +130,19 @@ position = Vector2(872, -40)
 
 [node name="Checkpoint2" parent="." unique_id=1927951682 instance=ExtResource("9_kek77")]
 position = Vector2(1688, -88)
+
+[node name="Fruit" parent="." unique_id=2040830615 groups=["fruits"] instance=ExtResource("11_efxa6")]
+position = Vector2(290, 102)
+
+[node name="Fruit2" parent="." unique_id=1050339041 groups=["fruits"] instance=ExtResource("11_efxa6")]
+position = Vector2(992, -96)
+season = 1
+fruit_type = 2
+
+[node name="Fruit3" parent="." unique_id=1135450936 groups=["fruits"] instance=ExtResource("11_efxa6")]
+position = Vector2(2263, -40)
+season = 3
+fruit_type = 1
 
 [connection signal="player_fell" from="Void" to="." method="_on_void_player_fell"]
 [connection signal="checkpoint_reached" from="Checkpoint" to="." method="_on_checkpoint_reached"]
