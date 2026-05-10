@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 @export var initial_direction: int = -1 # 1 for right, -1 for left
 
-const SPEED = 50.0
+const SPEED = 40.0
 const JUMP_VELOCITY = -400.0
 
 var is_dead = false

@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://q0cg77ffu4fh" path="res://enemy.tscn" id="8_5vw27"]
 [ext_resource type="PackedScene" uid="uid://c5gjew8n46jqu" path="res://checkpoint.tscn" id="9_kek77"]
 [ext_resource type="PackedScene" uid="uid://dgnoa7pdfaocf" path="res://fruit.tscn" id="11_efxa6"]
+[ext_resource type="PackedScene" uid="uid://djgyg537altsn" path="res://game_over_screen.tscn" id="12_dg77c"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
 length = 0.001
@@ -143,6 +144,9 @@ fruit_type = 2
 position = Vector2(2263, -40)
 season = 3
 fruit_type = 1
+
+[node name="GameOverScreen" parent="." unique_id=134059744 instance=ExtResource("12_dg77c")]
+visible = false
 
 [connection signal="player_fell" from="Void" to="." method="_on_void_player_fell"]
 [connection signal="checkpoint_reached" from="Checkpoint" to="." method="_on_checkpoint_reached"]

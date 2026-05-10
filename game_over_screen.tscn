@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://djgyg537altsn"]
+
+[ext_resource type="FontFile" uid="uid://bfn13gcw84tqm" path="res://fonts/PixelOperator8-Bold.ttf" id="1_fdghx"]
+[ext_resource type="Theme" uid="uid://rdpec286oe6t" path="res://default_theme.tres" id="1_w3hxg"]
+[ext_resource type="Texture2D" uid="uid://1jo44ebw1bw0" path="res://sprites/coin.png" id="2_l4tlu"]
+[ext_resource type="Texture2D" uid="uid://cdwf4peif1c36" path="res://sprites/knight.png" id="4_2yv1s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fdghx"]
+bg_color = Color(0.1951416, 0.1951416, 0.1951416, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdghx"]
+atlas = ExtResource("2_l4tlu")
+region = Rect2(3, 3, 10, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmhko"]
+atlas = ExtResource("4_2yv1s")
+region = Rect2(107, 240, 16, 12)
+
+[node name="GameOverScreen" type="CanvasLayer" unique_id=134059744]
+layer = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=2109377749]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7294118)
+metadata/_edit_lock_ = true
+
+[node name="RestartButton" type="Button" parent="." unique_id=2085464388]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -137.5
+offset_top = -160.0
+offset_right = 137.5
+offset_bottom = -85.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("1_fdghx")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_fdghx")
+text = "Restart"
+
+[node name="GameOverLabel" type="Label" parent="." unique_id=1177546262]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -276.0
+offset_top = 112.0
+offset_right = 276.0
+offset_bottom = 176.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("1_fdghx")
+theme_override_font_sizes/font_size = 64
+text = "Game Over"
+
+[node name="PointsContainer" type="HBoxContainer" parent="." unique_id=1850383278]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -53.0
+offset_top = 59.0
+offset_right = 30.0
+offset_bottom = 99.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+metadata/_edit_group_ = true
+
+[node name="PointsLabel" type="Label" parent="PointsContainer" unique_id=1191313014]
+layout_mode = 2
+theme = ExtResource("1_w3hxg")
+theme_override_font_sizes/font_size = 40
+text = "0"
+
+[node name="TextureRect" type="TextureRect" parent="PointsContainer" unique_id=982295992]
+layout_mode = 2
+texture = SubResource("AtlasTexture_fdghx")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1554125688]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -86.0
+offset_top = -46.0
+offset_right = 63.0
+offset_bottom = 37.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_tmhko")
+expand_mode = 2
+stretch_mode = 5
+metadata/_edit_group_ = true

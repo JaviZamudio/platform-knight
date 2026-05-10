@@ -1,7 +1,7 @@
 extends Node
 
 var points = 0
-var health = 6
+var health = 1
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -37,6 +37,21 @@ func connect_signals() -> void:
 func reduce_health(amount: int = 1) -> void:
 	health -= amount
 	$HUD.update_health(health)
+
+func increase_points(amount: int = 1) -> void:
+	points += amount
+	$HUD.update_points(points)
+
+func show_game_over() -> void:
+	# instantiate resource "res://game_over_screen.tscn" and add it as a child of the current node.
+	# var game_over_screen = preload("res://game_over_screen.tscn").instantiate()
+	# add_child(game_over_screen)
+	$GameOverScreen.visible = true
+	$GameOverScreen/PointsContainer/PointsLabel.text = str(points)
+	$GameOverScreen/RestartButton.pressed.connect(restart_game)
+
+func restart_game() -> void:
+	get_tree().reload_current_scene()
 
 func _on_coin_collected() -> void:
 	print("Coin collected!")

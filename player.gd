@@ -6,6 +6,7 @@ extends CharacterBody2D
 var friction = 1.0
 var is_invincible = false
 var is_rolling = false
+var is_dead = false
 
 func _physics_process(delta: float) -> void:
 	set_friction()
@@ -14,57 +15,14 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var collision_count = get_slide_collision_count()
-	for i in range(collision_count):
-		var collision: KinematicCollision2D = get_slide_collision(i)
+	if is_dead:
+		velocity.x = 0
+		move_and_slide()
 
-		if not collision:
-			print("Collision is null, skipping.")
-			continue
+		return
 
-		var collider = collision.get_collider()
-
-		if collider and collider.is_in_group("enemies"):
-			# Collision normal is the direction from the collider to the player
-			var collision_normal = collision.get_normal()
-			var collision_x_direction = - sign(collision_normal.x)
-
-			print("Collided with enemy! Collision normal: " + str(collision_normal))
-
-			# If the collision is vertical downwards, the player stomped the enemy, get enemy and call its die() 
-			if collision_normal.y < -0.5:
-				var enemy = collider as Enemy
-
-				if enemy.is_dead:
-					continue
-
-				enemy.die()
-				# Bounce the player up a bit after stomping the enemy.
-				velocity.y = JUMP_VELOCITY / 1.5
-
-				# Virtual audio Player, make it play the stomp sound, and queue free after it's done.
-				var audio_player = AudioStreamPlayer2D.new()
-				audio_player.name = "StompSoundPlayer"
-				audio_player.stream = preload("res://sounds/jump.wav") # TODO: change to stomp sound
-				get_tree().root.add_child(audio_player)
-				audio_player.play()
-
-				await audio_player.finished
-				audio_player.queue_free()
-			else:
-				if not self.is_invincible:
-					self.hurt()
-				# If the collision is horizontal, knockback the player in the opposite direction of the collision.
-				if collision_x_direction == 0:
-					collision_x_direction = -1 if $AnimatedSprite2D.flip_h else 1
-
-				# Knockback up and in the opposite direction of the collision.
-				velocity.y = JUMP_VELOCITY / 2
-				velocity.x = - collision_x_direction * SPEED / 2
-				
-				# Set friction to 0 (until hitting the ground)
-				self.friction = 0.0
-
+	handle_collisions()
+	
 	handle_movement_input(delta)
 
 	play_movement_animation()
@@ -74,6 +32,7 @@ func _physics_process(delta: float) -> void:
 ## - Player reduces health [br]
 ## - becomes invincible for a short time [br]
 ## - Plays a hurt animation and sound when taking damage. [br]
+## - If health reaches 0, the player dies
 func hurt() -> void:
 	if self.is_invincible:
 		return
@@ -87,6 +46,13 @@ func hurt() -> void:
 	audio_player.stream = preload("res://sounds/hurt.wav")
 	get_parent().add_child(audio_player)
 	audio_player.play()
+	audio_player.connect("finished", func():
+		audio_player.queue_free())
+
+	# After being hurt, if health is 0 or less, die.
+	if get_parent().health <= 0:
+		die()
+		return
 
 	# Create virtual timer to blink the sprite while invincible... repeatable, every 0.1 seconds
 	var blink_timer = Timer.new()
@@ -106,17 +72,46 @@ func hurt() -> void:
 	blink_timer.queue_free()
 	$AnimatedSprite2D.modulate = Color(1, 1, 1, 1)
 
-	# Wait until the hurt sound is finished before queue_free the audio player.
-	await audio_player.finished
-	audio_player.queue_free()
-
-func play_animation_once(animation_name: String) -> void:
-	$AnimatedSprite2D.play(animation_name)
 	
+func die() -> void:
+	if is_dead:
+		return
+
+	is_dead = true
+	set_collision_layer(0) # Disable collisions
+	# freeze all enemies (parent's "enemies" group)
+	get_tree().call_group("enemies", "set_collision_layer", 0)
+
+	await play_animation_once("die")
+
 	await $AnimatedSprite2D.animation_finished
 
-	# Resume normal animation after the one-shot animation is finished.
-	play_movement_animation()
+	# Virtual timer to wait 0.5 seconds before showing game over screen.
+	await get_tree().create_timer(0.5).timeout
+
+	# Show game over screen (call parent's show_game_over())
+	get_parent().show_game_over()
+
+
+func play_animation_once(animation_name: String, should_wait: bool = true) -> bool:
+	if should_wait:
+		var current_animation = $AnimatedSprite2D.animation
+		var current_animation_loops = $AnimatedSprite2D.sprite_frames.get_animation_loop(current_animation)
+		var is_currently_playing = $AnimatedSprite2D.is_playing()
+
+		if is_currently_playing and current_animation != animation_name and not current_animation_loops:
+			# Wait for the current animation to finish before playing the new one.
+			await $AnimatedSprite2D.animation_finished
+
+	$AnimatedSprite2D.play(animation_name)
+
+	# If the animation loops, wait for it to loop once, otherwise let it finish.
+	var sprite_frames: SpriteFrames = $AnimatedSprite2D.sprite_frames
+	if sprite_frames.get_animation_loop(animation_name):
+		await $AnimatedSprite2D.animation_looped
+		$AnimatedSprite2D.stop()
+		
+	return true
 
 func set_friction() -> void:
 	if is_on_floor():
@@ -165,7 +160,7 @@ func handle_movement_input(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED * speed_step)
 
 func play_movement_animation() -> void:
-	if $AnimatedSprite2D.animation in ["hurt", "roll"] and $AnimatedSprite2D.is_playing():
+	if $AnimatedSprite2D.animation in ["hurt", "roll", "die"] and $AnimatedSprite2D.is_playing():
 		return
 
 	if velocity.x == 0 and velocity.y == 0:
@@ -176,6 +171,59 @@ func play_movement_animation() -> void:
 		$AnimatedSprite2D.play("jump")
 	elif velocity.x != 0:
 		$AnimatedSprite2D.play("walk")
+
+func handle_collisions() -> void:
+	var collision_count = get_slide_collision_count()
+	for i in range(collision_count):
+		var collision: KinematicCollision2D = get_slide_collision(i)
+
+		if not collision:
+			print("Collision is null, skipping.")
+			continue
+
+		var collider = collision.get_collider()
+
+		if collider and collider.is_in_group("enemies"):
+			# Collision normal is the direction from the collider to the player
+			var collision_normal = collision.get_normal()
+			var collision_x_direction = - sign(collision_normal.x)
+
+			print("Collided with enemy! Collision normal: " + str(collision_normal))
+
+			# If the collision is vertical downwards, the player stomped the enemy, get enemy and call its die() 
+			if collision_normal.y < -0.5:
+				var enemy = collider as Enemy
+
+				if enemy.is_dead:
+					continue
+
+				enemy.die()
+				# Bounce the player up a bit after stomping the enemy.
+				velocity.y = JUMP_VELOCITY / 1.5
+
+				# Virtual audio Player, make it play the stomp sound, and queue free after it's done.
+				var audio_player = AudioStreamPlayer2D.new()
+				audio_player.name = "StompSoundPlayer"
+				audio_player.stream = preload("res://sounds/jump.wav") # TODO: change to stomp sound
+				get_tree().root.add_child(audio_player)
+				audio_player.play()
+
+				await audio_player.finished
+				audio_player.queue_free()
+			else:
+				if not self.is_invincible:
+					self.hurt()
+					# If the collision is horizontal, knockback the player in the opposite direction of the collision.
+					if collision_x_direction == 0:
+						collision_x_direction = -1 if $AnimatedSprite2D.flip_h else 1
+
+					# Knockback up and in the opposite direction of the collision.
+					velocity.y = JUMP_VELOCITY / 2
+					velocity.x = - collision_x_direction * SPEED / 2
+					
+					# Set friction to 0 (until hitting the ground)
+					self.friction = 0.0
+
 
 # --- HELPER FUNCTIONS ---
 
